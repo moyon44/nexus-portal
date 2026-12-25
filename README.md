@@ -2,35 +2,45 @@
 
 # Nexus Portal
 
-**The home page your homelab deserves.**
-Every link, every service, every container — live, one keystroke away, and
-dressed in the style you like.
+**One calm page for everything your home server runs.**
 
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Postgres-16-4169E1?logo=postgresql&logoColor=white)
-![Self-hosted](https://img.shields.io/badge/self--hosted-100%25-22c55e)
 
-<img src="docs/screenshots/hero.webp" alt="Nexus Portal on a desktop and a phone" width="100%">
+<a href="docs/demo/nexus-portal.mp4"><img src="docs/demo/nexus-portal.webp" alt="Nexus Portal in action: the robot waves, Ctrl K finds a film, a light is switched on, containers update, a service goes down and comes back" width="100%"></a>
 
-[Quick start](#quick-start) · [Features](#features) · [Documentation](docs/README.md)
+[Watch the demo in full quality](docs/demo/nexus-portal.mp4) · [Quick start](#quick-start) · [Documentation](docs/README.md)
 
 </div>
 
-> The interface is in French. 🇫🇷
+Nexus Portal is a self-hosted home page. It opens your apps, watches your
+services and containers, and shows your home next to them. The interface is in
+French; the documentation is in English. The home lab in these pictures is made
+up.
 
-## Why Nexus
+## The state of things, in one sentence
 
-- **One place for everything** — your links in folders, your services with a
-  live status, your server's CPU / RAM / disk, your Home Assistant sensors.
-- **Fast like a launcher** — <kbd>Ctrl</kbd>+<kbd>K</kbd> opens links, restarts
-  containers, requests a film, finds a file in Nextcloud.
-- **It tells you what matters** — outages and recoveries pop up in a
-  "Dynamic Island", slow services say so, dead links get flagged, and every
-  action is written down in a history you can undo from.
-- **It looks like *you*** — ten built-in styles, from brutalist to
-  Windows 98, plus a studio to make your own.
+The page opens on what matters: everything works, or which service doesn't
+answer. Processor, memory and disk sit underneath, then your apps with their
+live line: what is playing, what is downloading, what is due today.
+
+<img src="docs/screenshots/home.webp" alt="Home page: everything works, Nexy waves" width="100%">
+
+### Nexy, the robot that shows how your server is doing
+
+Nexy follows your pointer, enjoys being stroked and keeps itself busy. It also
+means something: its collar turns red when a service is down, a light on its
+chest is an update waiting, dust on its shell is disk space to reclaim. Click it
+for the details, its journal and its goals.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/outage.webp" alt="A service is down: the page names it and the robot's collar turns red"></td>
+<td width="50%"><img src="docs/screenshots/robot.webp" alt="The robot's sheet: services, updates, cleanup, load, time without outage"></td>
+</tr>
+</table>
 
 ## A quick tour
 
@@ -38,86 +48,62 @@ dressed in the style you like.
 <tr>
 <td width="50%" valign="top">
 
-### <kbd>Ctrl</kbd>+<kbd>K</kbd> does it all
-Links, folders, pages, container actions, Jellyseerr requests, Nextcloud and
-kDrive files, web search — one palette, keyboard first.
+### <kbd>Ctrl</kbd>+<kbd>K</kbd> finds it
+Apps, pages, container actions, files in Nextcloud and kDrive, film requests on
+Jellyseerr, web results.
 
-<img src="docs/screenshots/palette.webp" alt="Command palette">
-
-</td>
-<td width="50%" valign="top">
-
-### Right-click anything
-Open, copy, SSH, restart the container, flip the card for a QR code, write
-a comment, delete in one click (with *Annuler* right after).
-
-<img src="docs/screenshots/menu.webp" alt="Right-click menu on a tile">
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### Hover a site, remember what it is
-External links show the site's preview and description — no more
-"what was *Refero* again?".
-
-<img src="docs/screenshots/hover-external.webp" alt="Hover card of an external link">
+<img src="docs/screenshots/palette.webp" alt="Command palette with a film to request, a file and a web result">
 
 </td>
 <td width="50%" valign="top">
 
-### Hover a service, see how it's doing
-Live lines, response time, uptime over 24 h and 7 days, the container's
-CPU / RAM and the last action taken on it.
+### Right-click does the rest
+Open, copy, SSH, restart the container, read its logs, write a comment, delete
+(and undo).
 
-<img src="docs/screenshots/hover-internal.webp" alt="Hover card of a home-lab service">
+<img src="docs/screenshots/menu.webp" alt="Right-click menu on a service">
 
 </td>
 </tr>
 </table>
 
-### Ten styles, one click
+### Your home, next to your apps
 
-Clair (porcelain panels, one blue light, a robot that shows the server's state),
-Brutalist, Standard (light or dark, your accent colour), Paper, Synthwave,
-Terminal (with a BIOS boot), Liquid glass, Windows 98 (taskbar and blue
-screens for outages), Clay and Blueprint — or build your own in the style
-studio and share it with a code.
+Home Assistant widgets: a value with its 24 h curve, rooms, doors and presences,
+lights with brightness and colour, scripts.
 
-<img src="docs/screenshots/skins.webp" alt="Built-in styles" width="100%">
+<img src="docs/screenshots/maison.webp" alt="Maison page with Home Assistant widgets" width="100%">
 
 ### Your server, under control
 
-Host and per-container CPU / RAM, start / stop / restart, image updates with
-rollback, Docker cleanup — and a history of everything done from the portal,
-with *Restaurer* for deleted links.
+Processor, memory and disk, image updates with rollback, Docker cleanup,
+start / stop / restart, and a history of every action.
 
-<img src="docs/screenshots/system.webp" alt="System page" width="100%">
-
-<img src="docs/screenshots/history.webp" alt="Action history" width="100%">
+<img src="docs/screenshots/system.webp" alt="Système page with container updates and cleanup" width="100%">
 
 <table>
 <tr>
-<td width="62%" valign="top">
+<td width="72%" valign="top">
 
-### Your home, next to your apps
-Home Assistant widgets: a value with its 24 h curve, rooms, states, lights
-(colour and brightness), scripts — on their own page and on the home page.
+### Dark when you want it
+One click, or the setting of your device.
 
-<img src="docs/screenshots/maison.webp" alt="Home Assistant widgets">
+<img src="docs/screenshots/dark.webp" alt="Home page in dark mode">
 
 </td>
-<td width="38%" valign="top">
+<td width="28%" valign="top">
 
 ### In your pocket
-Installable as an app (PWA), made for the thumb.
+Installs as an app.
 
-<img src="docs/screenshots/mobile-default.webp" alt="Nexus Portal on a phone" width="100%">
+<img src="docs/screenshots/mobile.webp" alt="Nexus Portal on a phone">
 
 </td>
 </tr>
 </table>
+
+These pictures show the *Clair* style. A new installation starts with
+*Standard*: pick *Clair* in Administration → Thème.
 
 ## Features
 
@@ -138,9 +124,8 @@ Installable as an app (PWA), made for the thumb.
   "Dynamic Island" style notification; slow services say « lent ».
 - Docker label discovery: containers labelled `nexus.name` / `nexus.url` get a
   tile automatically.
-- Themes ("skins": paper, terminal, glass, blueprint, brutalist, synthwave,
-  Windows 98, clay) and a style studio to make your own; lite mode for slower
-  devices.
+- Light and dark, nine other styles and a style studio to make your own; lite
+  mode for slower devices.
 
 **Command palette (Ctrl K)**
 - Links, folders, pages and actions (restart a container, SSH, theme…).
@@ -170,11 +155,6 @@ Installable as an app (PWA), made for the thumb.
 **Files** — Nextcloud and kDrive side by side: a tree in the sidebar and a full
 page with breadcrumb, sorting, search anywhere, new folders and uploads (drag and
 drop, or the camera / photo library on a phone; 100 MB per file).
-
-**Documentation:** [docs/](docs/README.md) — [getting started](docs/getting-started.md),
-[user guide](docs/user-guide.md), [integrations](docs/integrations.md),
-[Home Assistant](docs/home-assistant.md), [files](docs/files.md),
-[security](docs/security.md), [troubleshooting](docs/troubleshooting.md).
 
 ## Quick start
 
