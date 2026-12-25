@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { RiFolderOpenLine, RiHome5Line, RiCloseLine, RiPulseLine, RiSearchLine, RiSettings4Line, RiSparkling2Line } from '@remixicon/react';
+import { RiFolderOpenLine, RiHome5Line, RiLayoutGridLine, RiCloseLine, RiPulseLine, RiSearchLine, RiSettings4Line, RiSparkling2Line } from '@remixicon/react';
 import { openWrapped } from '../Wrapped';
 import { useDashboard } from '../../store';
 import { useShell } from '../../lib/shell';
@@ -21,10 +21,43 @@ import { skinInfo } from '../../theme/skins';
  * Quiet sidebar: no panel, it sits on the page ground and stays faded until
  * the pointer (or focus) comes to it.
  *
- * Top to bottom: the mark, the search (opens the palette), the folder tree
- * (categories on a hairline rail; the open one follows the page scroll and
- * shows its links on lit connectors), then admin and theme as small icons.
+ * Top to bottom: the mark, the search (opens the palette), the pages, the
+ * folder tree (categories on a hairline rail; the open one follows the page
+ * scroll and shows its links on lit connectors), then admin and theme.
  */
+function NavItem({
+  to,
+  icon: Icon,
+  active,
+  onClick,
+  className,
+  children,
+}: {
+  to: string;
+  icon: typeof RiPulseLine;
+  active: boolean;
+  onClick?: () => void;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      to={to}
+      viewTransition
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      className={cx(
+        'nav-item -ml-1 flex h-8 items-center gap-2.5 rounded-lg px-1 text-body-regular outline-none transition-colors focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+        active ? 'text-text-primary' : 'text-text-tertiary hover:text-text-primary',
+        className,
+      )}
+    >
+      <Icon className="size-4 shrink-0" aria-hidden />
+      {children}
+    </Link>
+  );
+}
+
 export function Sidebar({
   mobile = false,
   onClose,
@@ -78,7 +111,7 @@ export function Sidebar({
           onOpenSearch();
         }}
         aria-label="Rechercher (Ctrl K)"
-        className="-mx-1 flex h-8 cursor-pointer items-center justify-between rounded-lg px-1 text-body-regular text-text-tertiary outline-none transition-colors hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+        className="side-search -mx-1 flex h-8 cursor-pointer items-center justify-between rounded-lg px-1 text-body-regular text-text-tertiary outline-none transition-colors hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       >
         <span className="flex items-center gap-2">
           <RiSearchLine className="size-4" aria-hidden />
@@ -86,6 +119,21 @@ export function Sidebar({
         </span>
         <Kbd className="bg-transparent text-text-tertiary">Ctrl K</Kbd>
       </button>
+
+      <nav aria-label="Pages" className="side-nav flex flex-col gap-0.5">
+        <NavItem to="/" icon={RiLayoutGridLine} active={isHome} onClick={onClose}>
+          Accueil
+        </NavItem>
+        <NavItem to="/maison" icon={RiHome5Line} active={pathname.startsWith('/maison')} onClick={onClose}>
+          Maison
+        </NavItem>
+        <NavItem to="/fichiers" icon={RiFolderOpenLine} active={pathname.startsWith('/fichiers')} onClick={onClose}>
+          Fichiers
+        </NavItem>
+        <NavItem to="/systeme" icon={RiPulseLine} active={pathname.startsWith('/systeme')} onClick={onClose}>
+          Système
+        </NavItem>
+      </nav>
 
       <div className="-mr-2 min-h-0 flex-1 overflow-y-auto pr-2 [scrollbar-width:none]">
         <LinkTree
@@ -118,73 +166,23 @@ export function Sidebar({
         <CloudTree />
       </div>
 
-      <div className="flex flex-col gap-0.5">
+      <div className="side-foot flex items-center gap-1">
+        <NavItem to="/admin" icon={RiSettings4Line} active={pathname.startsWith('/admin')} onClick={onClose} className="flex-1">
+          Administration
+        </NavItem>
         <button
           type="button"
           onClick={() => {
             onClose?.();
             openWrapped();
           }}
-          className="wrapped-link -ml-1 flex h-8 cursor-pointer items-center gap-2 rounded-lg px-1 text-body-regular text-text-tertiary outline-none transition-colors hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          aria-label="Wrapped, le bilan du mois"
+          title="Wrapped, le bilan du mois"
+          className="wrapped-link grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg text-foreground-icon-secondary outline-none transition-colors hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring"
         >
           <RiSparkling2Line className="size-4" aria-hidden />
-          Wrapped
         </button>
-        <Link
-          to="/fichiers"
-          viewTransition
-          onClick={onClose}
-          aria-current={pathname.startsWith('/fichiers') ? 'page' : undefined}
-          className={cx(
-            '-ml-1 flex h-8 items-center gap-2 rounded-lg px-1 text-body-regular outline-none transition-colors focus-visible:ring-2 focus-visible:ring-border-focus-ring',
-            pathname.startsWith('/fichiers') ? 'text-text-primary' : 'text-text-tertiary hover:text-text-primary',
-          )}
-        >
-          <RiFolderOpenLine className="size-4" aria-hidden />
-          Fichiers
-        </Link>
-        <Link
-          to="/maison"
-          viewTransition
-          onClick={onClose}
-          aria-current={pathname.startsWith('/maison') ? 'page' : undefined}
-          className={cx(
-            '-ml-1 flex h-8 items-center gap-2 rounded-lg px-1 text-body-regular outline-none transition-colors focus-visible:ring-2 focus-visible:ring-border-focus-ring',
-            pathname.startsWith('/maison') ? 'text-text-primary' : 'text-text-tertiary hover:text-text-primary',
-          )}
-        >
-          <RiHome5Line className="size-4" aria-hidden />
-          Maison
-        </Link>
-        <Link
-          to="/systeme"
-          viewTransition
-          onClick={onClose}
-          aria-current={pathname.startsWith('/systeme') ? 'page' : undefined}
-          className={cx(
-            '-ml-1 flex h-8 items-center gap-2 rounded-lg px-1 text-body-regular outline-none transition-colors focus-visible:ring-2 focus-visible:ring-border-focus-ring',
-            pathname.startsWith('/systeme') ? 'text-text-primary' : 'text-text-tertiary hover:text-text-primary',
-          )}
-        >
-          <RiPulseLine className="size-4" aria-hidden />
-          Système
-        </Link>
-      <div className="flex items-center justify-between">
-        <Link
-          to="/admin"
-          viewTransition
-          onClick={onClose}
-          aria-current={pathname.startsWith('/admin') ? 'page' : undefined}
-          className={cx(
-            '-ml-1 flex h-8 items-center gap-2 rounded-lg px-1 text-body-regular outline-none transition-colors focus-visible:ring-2 focus-visible:ring-border-focus-ring',
-            pathname.startsWith('/admin') ? 'text-text-primary' : 'text-text-tertiary hover:text-text-primary',
-          )}
-        >
-          <RiSettings4Line className="size-4" aria-hidden />
-          Administration
-        </Link>
         {!skinInfo(data.theme.skin).mode && <ThemeToggle collapsed />}
-      </div>
       </div>
       {/* Portalled: the faded sidebar would otherwise dim and trap the menu. */}
       {menu && createPortal(<ServiceMenu anchor={menu} onClose={() => setMenu(null)} />, document.body)}

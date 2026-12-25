@@ -31,7 +31,7 @@ export const MUTED_BAR = 'bg-text-tertiary/50';
 /** Usage (0–100) to tone, with the warning line one step before `max`. */
 export function usageTone(value: number, max = 85): Tone {
   if (value >= max) return 'err';
-  if (value >= Math.min(70, max - 5)) return 'warn';
+  if (value >= Math.min(80, max - 5)) return 'warn';
   return 'ok';
 }
 

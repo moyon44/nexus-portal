@@ -68,20 +68,15 @@ services:
       - backend
     restart: unless-stopped
 
+  # Built and served by nginx. After a change in the code: ./front.sh
   nexus-portal:
-    build: .
+    build:
+      context: .
+      target: prod
     container_name: nexus-portal
     ports:
       - "2443:3000"
-    volumes:
-      - .:/app
-      - /app/node_modules
     restart: unless-stopped
-    environment:
-      - NODE_ENV=development
-      - VITE_API_URL=http://backend:5000
-      # Host names the dev server answers to besides localhost (e.g. .example.com).
-      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-}
     depends_on:
       - backend
 

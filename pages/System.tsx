@@ -42,6 +42,20 @@ const uptime = (s: number) => {
   return d ? `${d} j ${h} h` : `${h} h`;
 };
 
+/** Docker's own words (« Up 8 hours (healthy) »), in French. */
+const UNIT: Record<string, string> = { second: 's', minute: 'min', hour: 'h', day: 'j', week: 'sem.', month: 'mois', year: 'an' };
+const statusLabel = (raw: string) => {
+  const span = raw
+    .replace(/Less than a second/i, 'un instant')
+    .replace(/About an? /i, '1 ')
+    .replace(/(\d+) (second|minute|hour|day|week|month|year)s?/i, (_, n, u) => `${n} ${UNIT[u.toLowerCase()]}`);
+  if (/^Up/i.test(raw)) return `Depuis ${span.replace(/^Up /i, '').replace(/ \((.*)\)$/, (_, h) => (h === 'unhealthy' ? ', en mauvaise santé' : h === 'healthy' ? '' : ', démarre'))}`;
+  if (/^Exited/i.test(raw)) return `Arrêté ${span.replace(/^Exited \(\d+\) /i, 'depuis ').replace(/ ago$/i, '')}`;
+  if (/^Created/i.test(raw)) return 'Jamais démarré';
+  if (/^Restarting/i.test(raw)) return 'Redémarre en boucle';
+  return raw;
+};
+
 function HostCard({ title, value, detail, children }: { title: string; value: number; detail?: string; children: React.ReactNode }) {
   const tone = usageTone(value);
   return (
@@ -179,7 +193,7 @@ export const System: React.FC = () => {
         }
       >
         <div className="-mx-4 overflow-x-auto sm:-mx-5">
-          <table className="bui-table min-w-[720px]">
+          <table className="bui-table min-w-[820px]">
             <thead>
               <tr>
                 <th>Conteneur</th>
@@ -195,7 +209,7 @@ export const System: React.FC = () => {
                 const up = c.state === 'running';
                 return (
                   <tr key={c.name}>
-                    <td>
+                    <td className="w-full max-w-0">
                       <span className="flex min-w-0 items-center gap-3">
                         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-background-tertiary-default/70">
                           <LinkIcon service={tile ?? { name: c.name, icon: 'lucide:box' }} size={20} />
@@ -224,9 +238,9 @@ export const System: React.FC = () => {
                       </span>
                     </td>
                     <td>
-                      <span className="flex items-center gap-2 text-body-2-regular">
+                      <span className="flex items-center gap-2 text-body-2-regular whitespace-nowrap">
                         <span className={cx('size-2 rounded-full', up ? 'bg-chart-7' : 'bg-chart-3')} aria-hidden />
-                        <span className={up ? 'text-text-secondary' : 'text-status-rose-text'}>{c.status}</span>
+                        <span className={up ? 'text-text-secondary' : 'text-status-rose-text'}>{statusLabel(c.status)}</span>
                       </span>
                     </td>
                     <td className="text-right">

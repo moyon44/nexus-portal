@@ -3,9 +3,11 @@
 ## Running it
 
 The simplest is the Docker setup from [Getting started](getting-started.md):
-the frontend's sources are mounted into its container, so edits reload in the
-browser at once; the backend needs `docker compose up -d --build backend` after
-a change.
+the frontend is a production build, so `./front.sh` after a change rebuilds it
+and puts it online (a failed build leaves the running version alone). While
+working on it, `./front.sh dev` swaps in Vite's dev server with the sources
+mounted: edits reload in the browser at once. The backend needs
+`docker compose up -d --build backend` after a change.
 
 Without Docker (Node 20, and a PostgreSQL you can reach):
 

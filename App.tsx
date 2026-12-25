@@ -18,11 +18,16 @@ import { PaperScraps } from './components/Doodle';
 import { SkinDecor } from './components/SkinDecor';
 import { Gravity } from './components/Gravity';
 import { EasterEggs } from './components/EasterEggs';
+import { BossKey } from './components/BossKey';
+import { HorseRace, openRace } from './components/HorseRace';
+import { raceInviteDue } from './lib/race';
+import { announce, outageFlash, recoveryFlash, voiceEnabled } from './lib/voice';
 import { FancyCursor } from './components/FancyCursor';
 import { probeLite } from './lib/lite';
 import { Wrapped, openWrapped } from './components/Wrapped';
 import { Studio } from './components/Studio';
 import { applyTheme } from './theme/theme';
+import { skinInfo } from './theme/skins';
 import { folderTint } from './theme/folders';
 import { ShellContext, VIEWS, dayPart, dismissNight, nightDismissed, nightFocusEnabled, readView, saveView, sectionId, type ShellApi, type ViewMode } from './lib/shell';
 import { categoryKeys, containerOf as containerOfService, isTyping, openService, withViewTransition } from './lib/actions';
@@ -53,6 +58,7 @@ const Shell: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const isHome = location.pathname === '/';
+  const sober = !!skinInfo(theme.skin).sober;
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -107,6 +113,23 @@ const Shell: React.FC = () => {
     setIsland(prev => (prev.some(e => e.message === message) ? prev : [...prev, { id, message, tone, ...extra }].slice(-4)));
   }, []);
   // Weak device: lite mode switches itself on once (Admin → Mode léger).
+  // The evening race: one invitation a day, after 8 pm, when the page is looked at.
+  useEffect(() => {
+    if (sober || isLoading) return;
+    const check = () => {
+      if (document.visibilityState === 'visible' && raceInviteDue())
+        notify('🏇 La course du soir va commencer !', 'info', { action: 'Regarder', onClick: openRace });
+    };
+    const t = window.setTimeout(check, 4000);
+    const i = window.setInterval(check, 5 * 60_000);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      window.clearTimeout(t);
+      window.clearInterval(i);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [notify, sober, isLoading]);
+
   useEffect(() => probeLite(() => notify('Mode léger activé : cet appareil peinait à suivre les effets (réglable dans Admin)', 'info')), [notify]);
 
   // A jump marks its target active at once and holds off the scroll spy
@@ -176,6 +199,7 @@ const Shell: React.FC = () => {
       if (prev && prev !== now) {
         if (now === 'down') notify(`${service.name} est hors ligne`, 'err', { service, onClick: () => shell.openDetails(service) });
         else notify(`${service.name} est de nouveau en ligne`, 'ok', { service });
+        if (voiceEnabled()) announce(now === 'down' ? outageFlash(service.name) : recoveryFlash(service.name));
       }
       outage.current.set(id, now);
     }
@@ -414,9 +438,11 @@ const Shell: React.FC = () => {
         <Island queue={island} onDone={id => setIsland(prev => prev.filter(e => e.id !== id))} />
         <Gravity />
         <EasterEggs />
+        <BossKey />
+        <HorseRace />
         <Wrapped />
         <Studio onActive={setStudioActive} />
-        <FancyCursor />
+        {!sober && <FancyCursor />}
       </div>
     </ShellContext.Provider>
   );
@@ -473,6 +499,7 @@ const SHORTCUTS: { title: string; items: [string[], string][] }[] = [
       [['matrix'], 'Pluie verte faite du nom de tes services'],
       [['snake'], 'Un Snake qui mange les tuiles (flèches ou ZQSD)'],
       [['404'], 'Le portail disparaît… pour de faux'],
+      [['Échap ×2'], 'Touche patron : un faux tableur Excel (pareil pour revenir)'],
       [['Échap'], 'Arrêter'],
     ],
   },

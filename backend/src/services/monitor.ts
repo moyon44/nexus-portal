@@ -82,6 +82,12 @@ export function probeUrl(urlString: string, timeout = HTTP_TIMEOUT): Promise<{ o
   });
 }
 
+/** Offline = two failed checks in a row, like the Island and the health book: one slow answer isn't an outage. */
+function statusOf(history: HealthSample[]): HealthStatus {
+  const [prev, last] = history.slice(-2).length === 2 ? history.slice(-2) : [undefined, history[history.length - 1]];
+  return last.up || prev?.up ? 'online' : 'offline';
+}
+
 const health = new Map<string, ServiceHealth>();
 let running = false;
 
@@ -200,7 +206,7 @@ async function loadHistory() {
   for (const [id, history] of byService) {
     const last = history[history.length - 1];
     health.set(id, {
-      status: last.up ? 'online' : 'offline',
+      status: statusOf(history),
       latency: last.ms,
       history,
       checkedAt: last.t,
@@ -245,7 +251,7 @@ async function checkService(service: any): Promise<void> {
   health.set(service.id, {
     uptime24h: u?.d1 ?? null,
     uptime7d: u?.d7 ?? null,
-    status: up ? 'online' : 'offline',
+    status: statusOf(history),
     latency: sample.ms,
     history,
     container:

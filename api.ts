@@ -451,6 +451,31 @@ export const weatherApi = {
 };
 
 // Audit API
+export interface RaceRunner {
+  id: string;
+  name: string;
+  icon: string | null;
+  customImage: string | null;
+  uptime: number;
+  outages: number;
+  ms: number | null;
+  place: number;
+}
+
+/** The evening horse race (backend services/race.ts). */
+export const raceApi = {
+  async tonight(): Promise<{ day: string; live: boolean; opensAt: string; runners: RaceRunner[] }> {
+    const res = await fetch(`${API_URL}/api/race`);
+    if (!res.ok) throw new Error('Course indisponible');
+    return res.json();
+  },
+  async dunce(): Promise<{ serviceId: string; name: string; day: string } | null> {
+    const res = await fetch(`${API_URL}/api/race/dunce`);
+    if (!res.ok) return null;
+    return res.json();
+  },
+};
+
 export const auditApi = {
   async getLogs(filters?: any) {
     const params = new URLSearchParams();

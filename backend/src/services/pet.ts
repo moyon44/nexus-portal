@@ -13,6 +13,9 @@ import { cleanupJournal, logEvent, onEvent } from './journal.js';
  *
  * Badges unlock from its health book (services/journal.ts) and its streaks;
  * some give an accessory it can wear.
+ *
+ * Reaching Légende, it lays an egg: « Nexy Jr » (row id 2) hatches and grows
+ * with the same hourly XP. The two of them squabble in the sidebar.
  */
 export const STAGES = [
   { key: 'egg', label: 'Œuf', from: 0 },
@@ -140,6 +143,26 @@ async function addXp(gain: number, extra: Record<string, unknown> = {}) {
   const after = stageOf(pet.xp + gain);
   await db('pet').where('id', 1).update({ xp: pet.xp + gain, ...extra });
   if (after.key !== before.key) await logEvent('evolve', `${pet.name} a évolué : ${after.label} !`, `${pet.xp + gain} XP`, { stage: after.key });
+  if (after.key === 'legend') await layEgg(pet.name);
+}
+
+const JUNIOR = 2;
+
+/** Once, on reaching Légende: a second creature hatches. */
+async function layEgg(parent: string) {
+  if (await db('pet').where('id', JUNIOR).first()) return;
+  const inserted = await db('pet').insert({ id: JUNIOR, name: `${parent} Jr`, xp: 0 }).onConflict('id').ignore().returning('id');
+  if (inserted.length) await logEvent('birth', `${parent} a pondu un œuf !`, `${parent} Jr va naître dans la barre latérale`, { junior: true });
+}
+
+/** The junior grows like its parent, from the same hourly health. */
+async function growJunior(gain: number) {
+  const jr = await db('pet').where('id', JUNIOR).first();
+  if (!jr) return;
+  const before = stageOf(jr.xp);
+  const after = stageOf(jr.xp + gain);
+  await db('pet').where('id', JUNIOR).update({ xp: jr.xp + gain });
+  if (after.key !== before.key) await logEvent('evolve', `${jr.name} a évolué : ${after.label} !`, `${jr.xp + gain} XP`, { stage: after.key, junior: true });
 }
 
 async function tick() {
@@ -157,6 +180,7 @@ async function tick() {
   const gain = allUp ? 10 : 2;
   const streak = allUp ? pet.streak_h + 1 : 0;
   await addXp(gain, { last_tick: new Date(), streak_h: streak, best_streak_h: Math.max(pet.best_streak_h, streak) });
+  await growJunior(gain);
   await checkBadges();
 }
 
@@ -185,7 +209,16 @@ export async function getPet() {
     bestStreakHours: pet.best_streak_h,
     petsLeft: Math.max(0, 6 - (String(pet.pets_day ?? '').slice(0, 10) === today ? pet.pets_today : 0)),
     accessory: pet.accessory ?? null,
+    junior: await juniorOf(),
   };
+}
+
+async function juniorOf() {
+  const jr = await db('pet').where('id', JUNIOR).first();
+  if (!jr) return null;
+  const stage = stageOf(jr.xp);
+  const next = STAGES.find(s => s.from > jr.xp) ?? null;
+  return { name: jr.name, bornAt: jr.born_at, xp: jr.xp, stage: stage.key, stageLabel: stage.label, stageFrom: stage.from, nextFrom: next?.from ?? null };
 }
 
 export async function petIt() {

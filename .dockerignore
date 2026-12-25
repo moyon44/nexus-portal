@@ -1,0 +1,15 @@
+# Only the front goes into the image: no secrets, no backups, no backend.
+.git
+.claude
+.env*
+*.local
+node_modules
+dist
+backend
+backups
+*.md
+*.sh
+*.sql
+*.service
+docker-compose*.yml
+nginx.conf

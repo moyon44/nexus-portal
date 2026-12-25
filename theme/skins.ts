@@ -6,7 +6,7 @@
  * `mode` forces light or dark (the skin has its own palette); `ownAccent`
  * means the accent colour picked in Admin → Thème is ignored.
  */
-export type BuiltinSkin = 'default' | 'paper' | 'terminal' | 'glass' | 'blueprint' | 'brutal' | 'synthwave' | 'win98' | 'clay';
+export type BuiltinSkin = 'clair' | 'default' | 'paper' | 'terminal' | 'glass' | 'blueprint' | 'brutal' | 'synthwave' | 'win98' | 'clay';
 /** A built-in style, or one made in the Studio ('custom:<uuid>'). */
 export type Skin = BuiltinSkin | `custom:${string}`;
 
@@ -16,11 +16,14 @@ export interface SkinInfo {
   hint: string;
   mode?: 'light' | 'dark';
   ownAccent?: boolean;
+  /** No jokes: plain pointer, no race, no paper hat; the home page opens on Nexy's stage. */
+  sober?: boolean;
   /** Colours of the little preview in the Admin picker: ground, card, ink. */
   swatch: [string, string, string];
 }
 
 export const SKINS: SkinInfo[] = [
+  { key: 'clair', label: 'Clair', hint: 'Porcelaine et verre noir, comme Nexy : l’état du serveur en une phrase, un panneau par dossier, le bleu pour se repérer, le rouge pour les pannes. Existe aussi en sombre.', ownAccent: true, sober: true, swatch: ['#eff1f4', '#ffffff', '#1257e0'] },
   { key: 'default', label: 'Standard', hint: 'Le style BoardUI, en clair ou en sombre, avec ta couleur d’accent.', swatch: ['#121212', '#1f1f1f', '#51617b'] },
   { key: 'paper', label: 'Papier', hint: 'Papier crème, pilules kraft, logos à l’encre, doodles et lettres qui tremblent. Toujours en clair.', mode: 'light', ownAccent: true, swatch: ['#f1eadb', '#ddcfb0', '#1d1a14'] },
   { key: 'terminal', label: 'Terminal', hint: 'Écran cathodique vert phosphore : lignes de balayage, écran bombé, démarrage façon BIOS, palette en ligne de commande. Toujours en sombre.', mode: 'dark', ownAccent: true, swatch: ['#020a04', '#04170a', '#33ff77'] },
@@ -89,7 +92,7 @@ const customInfo = (c: CustomSkin): SkinInfo => ({
 export const skinInfo = (key: string | undefined): SkinInfo => {
   const custom = customSkinOf(key);
   if (custom) return customInfo(custom);
-  return SKINS.find(s => s.key === key) ?? SKINS[0];
+  return SKINS.find(s => s.key === key) ?? SKINS.find(s => s.key === 'default')!;
 };
 
 /** Built-in styles, then the Studio ones. */

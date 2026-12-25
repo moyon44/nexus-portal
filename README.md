@@ -29,7 +29,7 @@ dressed in the style you like.
 - **It tells you what matters** — outages and recoveries pop up in a
   "Dynamic Island", slow services say so, dead links get flagged, and every
   action is written down in a history you can undo from.
-- **It looks like *you*** — nine built-in styles, from brutalist to
+- **It looks like *you*** — ten built-in styles, from brutalist to
   Windows 98, plus a studio to make your own.
 
 ## A quick tour
@@ -77,14 +77,15 @@ CPU / RAM and the last action taken on it.
 </tr>
 </table>
 
-### Nine styles, one click
+### Ten styles, one click
 
+Clair (porcelain panels, one blue light, a robot that shows the server's state),
 Brutalist, Standard (light or dark, your accent colour), Paper, Synthwave,
 Terminal (with a BIOS boot), Liquid glass, Windows 98 (taskbar and blue
 screens for outages), Clay and Blueprint — or build your own in the style
 studio and share it with a code.
 
-<img src="docs/screenshots/skins.webp" alt="The nine built-in styles" width="100%">
+<img src="docs/screenshots/skins.webp" alt="Built-in styles" width="100%">
 
 ### Your server, under control
 
@@ -189,7 +190,7 @@ docker compose up -d --build
 Then open `http://<server>` (nginx, port 80). The backend runs its database
 migrations on start; a few example links are created the first time.
 
-Ports used by default: 80 / 443 (nginx), 2443 (frontend dev server), 5010
+Ports used by default: 80 / 443 (nginx), 2443 (frontend, directly), 5010
 (backend API), 5011 (Postgres). Change them in `docker-compose.yml` if needed.
 
 ## Configuration
@@ -197,7 +198,7 @@ Ports used by default: 80 / 443 (nginx), 2443 (frontend dev server), 5010
 | Variable (`.env`) | Purpose |
 | --- | --- |
 | `DB_PASSWORD` | Postgres password |
-| `ALLOWED_HOSTS` | Public host names the frontend answers to (e.g. `.example.com`) |
+| `ALLOWED_HOSTS` | Public host names the dev server answers to (`./front.sh dev` only, e.g. `.example.com`) |
 | `CORS_ORIGINS` | The same addresses with their scheme, for API calls (e.g. `https://portal.example.com`) |
 | `SEARXNG_URL` | SearXNG for web search in Ctrl K (optional) |
 | `JELLYFIN_URL`, `JELLYFIN_API_KEY` | Legacy Jellyfin statistics routes (optional) |
@@ -245,9 +246,11 @@ npm install && npm run dev                      # frontend on :3000
 cd backend && npm install && npm run dev        # API on :5000 (needs Postgres)
 ```
 
-In Docker the frontend runs Vite's dev server with the sources mounted (changes
-apply live); the backend is compiled on start, so restart it after changing
-its code: `docker compose up -d --build backend`.
+In Docker the frontend is a production build served by nginx. After changing its
+code, `./front.sh` rebuilds it and puts it online; `./front.sh dev` swaps in
+Vite's dev server with the sources mounted (changes apply live), `./front.sh`
+goes back. The backend is compiled on start, so restart it after changing its
+code: `docker compose up -d --build backend`.
 
 `backup-portail.sh` / `restore-portail.sh` dump and restore the portal's
 database into `backups/` next to them.

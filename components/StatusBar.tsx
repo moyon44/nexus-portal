@@ -33,7 +33,7 @@ import { AddMenu } from './AddMenu';
  * in Admin → Thème; the bar wraps on narrow screens.
  */
 
-const greeting = () => {
+export const greeting = () => {
   const h = new Date().getHours();
   if (h < 6 || h >= 22) return 'Bonne nuit';
   if (h < 18) return 'Bonjour';
@@ -70,7 +70,7 @@ function Letters({ text, from = 0 }: { text: string; from?: number }) {
 
 const pct = (v: number) => `${Math.round(v)} %`;
 
-function useClock() {
+export function useClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 10_000);
@@ -79,7 +79,7 @@ function useClock() {
   return now;
 }
 
-function WeatherIcon({ code, className }: { code?: string; className?: string }) {
+export function WeatherIcon({ code, className }: { code?: string; className?: string }) {
   const Icon = !code
     ? RiSunCloudyLine
     : code.startsWith('01')
@@ -184,7 +184,7 @@ const VIEW_ICONS: Record<ViewMode, typeof RiApps2Line> = {
 };
 
 /** Five display styles; the chosen one sits on a sliding pill. V cycles. */
-function ViewSwitcher() {
+export function ViewSwitcher() {
   const { view, setView } = useShell();
   return (
     <div role="radiogroup" aria-label="Style d'affichage" className="relative flex items-center gap-0.5 rounded-xl bg-background-tertiary-default/60 p-0.5">

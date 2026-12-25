@@ -15,12 +15,15 @@ et tester* shows the error in plain words.
 
 **The page loads but everything is empty / « Intégrations indisponibles »**
 The frontend can't reach the API. Open the portal through nginx (port 80), not
-the dev server (2443) directly. From another host name, add it to
-`CORS_ORIGINS` (and `ALLOWED_HOSTS`) and `docker compose up -d`.
+the frontend (2443) directly. From another host name, add it to `CORS_ORIGINS`
+and `docker compose up -d`.
 
 **« Blocked request. This host is not allowed. »**
-Vite's dev server protects against unknown host names: add yours to
+Only in development mode (`./front.sh dev`). Vite's dev server protects against unknown host names: add yours to
 `ALLOWED_HOSTS` (`.example.com` for every subdomain).
+
+**A code change in the frontend has no effect**
+It is a production build: run `./front.sh`.
 
 **A code change in the backend has no effect**
 The backend is compiled when it starts: `docker compose up -d --build backend`.

@@ -11,7 +11,7 @@ database.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `DB_PASSWORD` | `change-me` | PostgreSQL password, shared by the database and the backend. **Change it.** |
-| `ALLOWED_HOSTS` | *(empty)* | Extra host names the frontend dev server answers to, comma-separated. `.example.com` allows every subdomain. `localhost`, `127.0.0.1` and `nexus-portal` are always allowed. |
+| `ALLOWED_HOSTS` | *(empty)* | Extra host names Vite's dev server answers to (only with `./front.sh dev`), comma-separated. `.example.com` allows every subdomain. `localhost`, `127.0.0.1` and `nexus-portal` are always allowed. |
 | `CORS_ORIGINS` | *(empty)* | Extra origins allowed to call the API, comma-separated, with their scheme: `https://portal.example.com`. |
 | `SEARXNG_URL` | `http://searxng:8080` | SearXNG instance for web results in Ctrl K. Optional: without it the *Web* group simply doesn't appear. |
 | `JELLYFIN_URL` | *(empty)* | Only for the legacy `/api/jellyfin/*` statistics routes. The Jellyfin **tile** is configured in *Intégrations*. |
@@ -35,7 +35,7 @@ whose configuration changed).
 | --- | --- | --- |
 | 80 | nginx (the portal) | Yes |
 | 443 | nginx, if you add TLS to `nginx.conf` | Optional |
-| 2443 | frontend dev server, directly | Debugging only |
+| 2443 | frontend, directly | Debugging only |
 | 5010 | backend API, directly | Debugging only |
 | 5011 | PostgreSQL | Debugging / backups from the host |
 

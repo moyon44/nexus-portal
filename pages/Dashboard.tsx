@@ -7,6 +7,8 @@ import { BentoCard, ServiceIcon, ServiceRow, TextLink, isBentoHero } from '../co
 import { ServiceMenu, type MenuAnchor } from '../components/ServiceMenu';
 import { LinkPreviewLayer } from '../components/LinkPreviewCard';
 import { StatusBar } from '../components/StatusBar';
+import { Overview } from '../components/Overview';
+import { skinInfo } from '../theme/skins';
 import { HomeWidgets } from '../components/ha/HomeWidgets';
 import { githubRepo } from '../lib/github';
 import { Dock } from '../components/Dock';
@@ -48,9 +50,6 @@ const ORPHANS = '__orphans__';
 const CONTAINER = { cards: 'tile-grid', list: 'list-view', icons: 'icon-grid', bento: 'bento-grid', text: 'text-list' } as const;
 /** Styles where items stack vertically: drops go above / below. */
 const VERTICAL = { cards: false, list: true, icons: false, bento: false, text: true } as const;
-/** Reach of the pointer glow on tiles (the largest radial-gradient in index.css). */
-const SPOT = 260;
-
 type Section = { id: string; category: Category | null; name: string; color?: string; links: Service[] };
 
 export const Dashboard: React.FC = () => {
@@ -65,7 +64,6 @@ export const Dashboard: React.FC = () => {
   const [draggingCard, setDraggingCard] = useState<string | null>(null);
   const [urlOver, setUrlOver] = useState(false);
   const dragDepth = useRef(0);
-  const spotFrame = useRef(0);
   const flipRef = useFlip<HTMLDivElement>();
 
   // Multi-selection: Shift+click a tile (then plain clicks while a selection
@@ -120,56 +118,9 @@ export const Dashboard: React.FC = () => {
     return recent.length > 1 && recent[recent.length - 1].up && recent.some(x => !x.up);
   };
 
-  // Spotlight (21st.dev "Spotlight Card"): every tile near the pointer picks
-  // up a glow on its border, as if one light moved across the grid.
-  const tilted = useRef<HTMLElement | null>(null);
-  const lit = useRef<Set<HTMLElement>>(new Set());
-  const resetTilt = (tile: HTMLElement) => {
-    for (const v of ['--rx', '--ry', '--lx', '--ly']) tile.style.removeProperty(v);
-  };
-  const trackSpotlight = (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse') return;
-    const { clientX, clientY } = e;
-    const hovered = (e.target as Element).closest<HTMLElement>('.tile');
-    cancelAnimationFrame(spotFrame.current);
-    spotFrame.current = requestAnimationFrame(() => {
-      // The glow reaches 260 px: only tiles that close get it, and all rects
-      // are read before anything is written (one layout per frame, not one per tile).
-      const tiles = [...document.querySelectorAll<HTMLElement>('.tile')];
-      const rects = tiles.map(tile => tile.getBoundingClientRect());
-      const near = new Set<HTMLElement>();
-      tiles.forEach((tile, i) => {
-        const r = rects[i];
-        if (clientX < r.left - SPOT || clientX > r.right + SPOT || clientY < r.top - SPOT || clientY > r.bottom + SPOT) return;
-        near.add(tile);
-        tile.style.setProperty('--mx', `${clientX - r.left}px`);
-        tile.style.setProperty('--my', `${clientY - r.top}px`);
-      });
-      for (const tile of lit.current) {
-        if (near.has(tile)) continue;
-        tile.style.removeProperty('--mx');
-        tile.style.removeProperty('--my');
-      }
-      lit.current = near;
-      // The hovered card tilts toward the pointer; its logo floats the other way.
-      if (tilted.current && tilted.current !== hovered) resetTilt(tilted.current);
-      tilted.current = hovered;
-      if (hovered) {
-        const r = hovered.getBoundingClientRect();
-        const px = (clientX - r.left) / r.width; // 0 … 1
-        const py = (clientY - r.top) / r.height;
-        hovered.style.setProperty('--rx', `${((0.5 - py) * 14).toFixed(2)}deg`);
-        hovered.style.setProperty('--ry', `${((px - 0.5) * 16).toFixed(2)}deg`);
-        hovered.style.setProperty('--lx', `${((px - 0.5) * -6).toFixed(1)}px`);
-        hovered.style.setProperty('--ly', `${((py - 0.5) * -6).toFixed(1)}px`);
-        hovered.style.setProperty('--px', `${(px * 100).toFixed(1)}%`);
-        hovered.style.setProperty('--py', `${(py * 100).toFixed(1)}%`);
-      }
-    });
-  };
-
   const density = data.theme.density;
   const paper = data.theme.skin === 'paper';
+  const sober = !!skinInfo(data.theme.skin).sober;
 
   const sections = useMemo<Section[]>(() => {
     const cats = [...data.categories].sort((a, b) => a.order - b.order);
@@ -301,11 +252,6 @@ export const Dashboard: React.FC = () => {
     <div
       ref={flipRef}
       className="relative"
-      onPointerMove={trackSpotlight}
-      onPointerLeave={() => {
-        if (tilted.current) resetTilt(tilted.current);
-        tilted.current = null;
-      }}
       onDragEnter={e => {
         if (!isUrlDrag(e)) return;
         dragDepth.current += 1;
@@ -347,7 +293,7 @@ export const Dashboard: React.FC = () => {
       )}
 
       <div className="flex flex-col gap-8">
-        <StatusBar />
+        {sober ? <Overview /> : <StatusBar />}
 
         {!issuesOnly && <Dock />}
 
@@ -377,7 +323,7 @@ export const Dashboard: React.FC = () => {
           </div>
         )}
 
-        <div className={view === 'text' ? 'text-columns' : 'contents'}>
+        <div className={view === 'text' ? 'text-columns' : sober ? 'board' : 'contents'} data-view={view}>
         {shown.map(section => {
           const tint = folderTint(section.color);
           const offline = section.links.filter(l => l.status === 'offline').length;

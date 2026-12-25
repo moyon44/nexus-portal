@@ -224,7 +224,7 @@ export function IntegrationsEditor() {
         par Cloudflare Access, qui bloque les appels d’API. Les clés restent sur le serveur, elles ne sont jamais renvoyées
         au navigateur.
       </p>
-      <div className="grid max-w-5xl grid-cols-1 gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         {configs.map(c => (
           <IntegrationCard key={c.type} config={c} onSaved={load} />
         ))}

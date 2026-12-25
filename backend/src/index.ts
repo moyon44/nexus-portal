@@ -24,6 +24,7 @@ import { startContainerSampler } from './services/containers.js';
 import integrationsRouter, { startWidgets } from './routes/integrations.js';
 import haRouter from './routes/ha.js';
 import searchRouter from './routes/search.js';
+import raceRouter from './routes/race.js';
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '5000', 10);
@@ -59,6 +60,7 @@ app.use('/api/pet', petRouter);
 app.use('/api/integrations', integrationsRouter);
 app.use('/api/ha', haRouter);
 app.use('/api/search', searchRouter);
+app.use('/api/race', raceRouter);
 
 // Error handling
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {

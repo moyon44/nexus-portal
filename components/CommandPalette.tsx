@@ -11,6 +11,8 @@ import {
   RiSpeedUpLine,
   RiAppleLine,
   RiKeyboardLine,
+  RiMicLine,
+  RiTrophyLine,
   RiArrowRightLine,
   RiComputerLine,
   RiCornerDownLeftLine,
@@ -51,6 +53,8 @@ import { allSkins } from '../theme/skins';
 import { openWrapped } from './Wrapped';
 import { openStudio } from './Studio';
 import { cursorEnabled, setCursorEnabled } from './FancyCursor';
+import { setVoiceEnabled, voiceEnabled } from '../lib/voice';
+import { openRace } from './HorseRace';
 import { liteEnabled, setLite } from '../lib/lite';
 import { startGravity } from './Gravity';
 import { armFlip, themeReveal } from '../lib/motion';
@@ -332,6 +336,24 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
           navigate('/');
           window.setTimeout(startGravity, 250);
         },
+      },
+      {
+        id: 'act-race',
+        group: 'Actions',
+        label: 'La course du soir',
+        sub: 'Les services font la course · dès 20 h, rediffusion avant',
+        keywords: 'course chevaux hippodrome cheval bonnet ane classement fun',
+        icon: { kind: 'icon', icon: RiTrophyLine },
+        run: () => openRace(),
+      },
+      {
+        id: 'act-voice',
+        group: 'Actions',
+        label: voiceEnabled() ? 'Nexy présentateur : couper la voix' : 'Nexy présentateur : activer la voix',
+        sub: 'Annonce les pannes à voix haute · sur cet appareil',
+        keywords: 'voix parler son audio tts annonce flash alerte',
+        icon: { kind: 'icon', icon: RiMicLine },
+        run: () => setVoiceEnabled(!voiceEnabled()),
       },
       {
         id: 'act-cursor',

@@ -23,7 +23,7 @@ Compose starts four containers:
 | Container | Role | Port on the host |
 | --- | --- | --- |
 | `nexus-portal-nginx` | Entry point: serves the app and forwards `/api/` to the backend | 80 (and 443 if you add TLS) |
-| `nexus-portal` | Frontend (Vite dev server, sources mounted: edits apply live) | 2443 |
+| `nexus-portal` | Frontend (production build served by nginx; rebuild with `./front.sh`) | 2443 |
 | `nexus-portal-backend` | API (Express), background jobs, Docker access | 5010 |
 | `nexus-portal-db` | PostgreSQL 16 | 5011 |
 
@@ -57,7 +57,7 @@ authenticates, for example:
 Then tell the portal its public address in `.env`:
 
 ```dotenv
-ALLOWED_HOSTS=.example.com                 # host names the frontend answers to
+ALLOWED_HOSTS=.example.com                 # host names the dev server answers to
 CORS_ORIGINS=https://portal.example.com    # pages allowed to call the API
 ```
 

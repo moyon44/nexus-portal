@@ -36,7 +36,7 @@ router.get('/', async (req: Request, res: Response) => {
 });
 
 /** Must match theme/skins.ts in the frontend. */
-const SKINS = ['default', 'paper', 'terminal', 'glass', 'blueprint', 'brutal', 'synthwave', 'win98', 'clay'];
+const SKINS = ['clair', 'default', 'paper', 'terminal', 'glass', 'blueprint', 'brutal', 'synthwave', 'win98', 'clay'];
 
 // Update theme config
 router.put('/', async (req: Request, res: Response) => {

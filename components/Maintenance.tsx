@@ -239,9 +239,9 @@ function Cleanup() {
         </Button>
       }
     >
-      <ul className="flex flex-col divide-y divide-separator-border">
+      <ul className="grid gap-x-10 xl:grid-cols-2">
         {rows.map(r => (
-          <li key={r.key} className="flex items-center gap-3 py-2.5">
+          <li key={r.key} className="flex items-center gap-3 border-t border-separator-border py-2.5">
             <Checkbox
               checked={pick[r.key]}
               onChange={v => setPick(p => ({ ...p, [r.key]: v, ...(r.key === 'unused' && v ? { dangling: true } : {}) }))}
@@ -263,7 +263,7 @@ function Cleanup() {
 }
 
 export const Maintenance: React.FC = () => (
-  <div className="grid grid-cols-1 gap-4 xl:grid-cols-[3fr_2fr]">
+  <div className="flex flex-col gap-4">
     <Updates />
     <Cleanup />
   </div>

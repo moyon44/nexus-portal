@@ -2,6 +2,8 @@
 @import "./styles/theme.css";
 @import "./styles/typography.css";
 @import "./styles/skins.css";
+@import "./styles/clair.css";
+@import "./styles/nexy.css";
 @import "./styles/wrapped.css";
 
 /* Only the app sources: never the backend, backups or build output. */
@@ -1417,3 +1419,40 @@ html[data-disco] [data-tile]:nth-child(4n + 3) { --egg-i: 3; }
 @media (prefers-reduced-motion: reduce) {
   html[data-disco] [data-tile], .egg-disco-lights, .egg-disco-ball, .egg-disco-string { animation: none; }
 }
+
+/* Boss key (components/BossKey.tsx): a plain pointer, no themed cursor on top. */
+html:has([data-boss]) .fx-cursor { display: none !important; }
+[data-boss], [data-boss] * { cursor: default !important; }
+[data-boss] td { cursor: cell !important; }
+
+
+/* Evening race (components/HorseRace.tsx) and the dunce cap on a tile */
+.race-track {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 51px, rgb(255 255 255 / 0.25) 51px 52px),
+    linear-gradient(180deg, #4d7c0f, #3f6212);
+}
+.race-finish {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 92px;
+  width: 12px;
+  background: repeating-conic-gradient(#fff 0 25%, #111 0 50%) 0 0 / 12px 12px;
+  opacity: 0.85;
+}
+.race-horse { transition: left 0.08s linear; }
+.race-horse > span:nth-child(2) { animation: race-gallop 0.28s ease-in-out infinite alternate; animation-play-state: inherit; }
+.race-jockey { margin-right: -10px; z-index: 1; translate: 0 -10px; }
+@keyframes race-gallop { to { translate: 0 -4px; rotate: -4deg; } }
+.tile-dunce {
+  position: absolute;
+  top: -19px;
+  left: 4px;
+  width: 17px;
+  height: 22px;
+  rotate: -14deg;
+  z-index: 2;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.25));
+}
+@media (prefers-reduced-motion: reduce) { .race-horse > span:nth-child(2) { animation: none; } }

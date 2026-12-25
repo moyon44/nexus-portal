@@ -138,7 +138,8 @@ export const Gravity: React.FC = () => {
         stop();
         return;
       }
-      if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target) || e.key.length !== 1) return;
+      // Keys the easter eggs held back and replay (components/EasterEggs.tsx) were seen already.
+      if ((e as any).__eggReplay || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target) || e.key.length !== 1) return;
       typed = (typed + e.key.toLowerCase()).slice(-CODE.length);
       if (typed === CODE) {
         typed = '';
@@ -167,6 +168,7 @@ export const Gravity: React.FC = () => {
       <div
         ref={layer}
         aria-hidden
+        data-gravity={on || undefined}
         className={on ? 'fixed inset-0 z-[70] cursor-grab touch-none' : 'pointer-events-none fixed inset-0 -z-10'}
       />
       {on && (

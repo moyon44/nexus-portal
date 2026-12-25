@@ -30,11 +30,12 @@ export type PetMood =
   | 'sulky'
   | 'digging'
   | 'burping'
-  | 'clapping';
+  | 'clapping'
+  | 'presenting';
 
 /** Window event other parts of the app send to make it react. */
 export const PET_EVENT = 'portail:pet';
-export type PetAction = 'bath' | 'eat' | 'dig';
+export type PetAction = 'bath' | 'eat' | 'dig' | 'present' | 'present-end';
 
 /** E.g. Maintenance after a prune ('bath'), a restored link ('dig'). */
 export function petReact(action: PetAction) {
@@ -56,6 +57,8 @@ export interface PetState {
   bestStreakHours: number;
   petsLeft: number;
   accessory: PetAccessory | null;
+  /** Hatched from the egg laid at Légende. */
+  junior: { name: string; bornAt: string; xp: number; stage: PetStage; stageLabel: string; stageFrom: number; nextFrom: number | null } | null;
 }
 
 export interface Watching {
@@ -155,57 +158,3 @@ export function moodOf(n: Needs, night: boolean): PetMood {
   if (night) return 'sleeping';
   return 'happy';
 }
-
-export function moodLine(mood: PetMood, n: Needs, name: string): string {
-  switch (mood) {
-    case 'sick':
-      return `Je ne me sens pas bien… ${n.down} service${n.down > 1 ? 's' : ''} ne répond${n.down > 1 ? 'ent' : ''} plus 🤒`;
-    case 'tired':
-      return n.disk > 85 ? `Je suis épuisé, le disque système est plein à ${Math.round(n.disk)} % 😮‍💨` : 'Le serveur tourne à fond, je n’en peux plus 😮‍💨';
-    case 'watching': {
-      const w = n.watching.find(x => !x.paused) ?? n.watching[0];
-      const more = n.watching.length > 1 ? ` (et ${n.watching.length - 1} autre${n.watching.length > 2 ? 's' : ''} écran${n.watching.length > 2 ? 's' : ''})` : '';
-      return `Chut, je regarde ${w.title} avec ${w.user} 🍿${more}`;
-    }
-    case 'hungry':
-      return `J’ai faim ! ${n.pending} mise${n.pending > 1 ? 's' : ''} à jour m’attend${n.pending > 1 ? 'ent' : ''} 🍖`;
-    case 'dirty':
-      return `Je sens un peu… ${n.reclaimGb.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Go de poussière Docker 🫧`;
-    case 'sleeping':
-      return 'Zzz… tout va bien, je dors 🌙';
-    case 'sulky': {
-      const [first, ...rest] = n.flapping;
-      return rest.length
-        ? `Hmpf. ${first} et ${rest.length} autre${rest.length > 1 ? 's' : ''} n’arrêtent pas de tomber. Je boude 😤`
-        : `Hmpf. ${first} n’arrête pas de tomber. Je boude 😤`;
-    }
-    case 'digging':
-      return 'Attends… je l’ai retrouvé au fond de la poubelle ! 🗑️';
-    case 'burping':
-      return 'BUUURP ! Pardon. Ça fait de la place 😳';
-    case 'clapping':
-      return 'Une semaine entière sans panne ! Bravo à nous 👏';
-    case 'eating':
-      return 'Miam ! Une image toute fraîche 😋';
-    case 'loved':
-      return 'Hihi, encore ! 💕';
-    case 'bath':
-      return 'Ahh, tout propre ! 🛁';
-    default:
-      return n.pending ? `Tout roule. ${n.pending} petite${n.pending > 1 ? 's' : ''} mise${n.pending > 1 ? 's' : ''} à jour pour le goûter ?` : `Tout roule ! ${name} est aux anges ✨`;
-  }
-}
-
-export const STAGE_EMOJI: Record<PetStage, string> = { egg: '🥚', baby: '🐣', teen: '🌱', adult: '⭐', legend: '👑' };
-
-export const ACCESSORY_LABEL: Record<PetAccessory, string> = {
-  cap: 'Casquette',
-  chef: 'Toque',
-  duck: 'Canard de bain',
-  glasses: 'Lunettes de soleil',
-  crown: 'Couronne',
-  helmet: 'Casque de chantier',
-  glasses3d: 'Lunettes 3D',
-  bow: 'Nœud',
-  cape: 'Cape',
-};

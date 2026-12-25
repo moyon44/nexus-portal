@@ -52,7 +52,15 @@ export function HaWidgetCard({ widget, data, onChanged, toolbar }: Props) {
   const title = widget.title || first?.name || 'Widget';
 
   return (
-    <Tile className={cx('relative', widget.size === 'wide' && 'sm:col-span-2')}>
+    <Tile
+      className={cx(
+        'relative',
+        widget.size === 'wide' && 'sm:col-span-2',
+        // A long list of buttons takes the row, a long list of states two of them.
+        widget.size === 'wide' && widget.kind === 'control' && items.length > 6 && 'xl:col-span-3',
+        widget.size !== 'wide' && widget.kind === 'status' && items.length > 4 && 'xl:row-span-2',
+      )}
+    >
       {toolbar}
       <WidgetShell title={title} meta={widget.kind === 'value' && first && !DEAD.has(first.state) ? ago(first.changed) : undefined}>
         {widget.kind === 'value' && first && <ValueBody e={first} points={data.history[first.id] ?? []} />}
@@ -63,6 +71,9 @@ export function HaWidgetCard({ widget, data, onChanged, toolbar }: Props) {
     </Tile>
   );
 }
+
+/** A sensor that doesn't answer: said once, quietly. */
+const Silent = () => <p className="text-body-regular text-text-tertiary">Le capteur ne répond pas</p>;
 
 function ValueBody({ e, points }: { e: HaLive; points: { t: number; v: number }[] }) {
   const numeric = isNumber(e.state);
@@ -77,7 +88,7 @@ function ValueBody({ e, points }: { e: HaLive; points: { t: number; v: number }[
       {numeric ? (
         <Big unit={e.unit ?? undefined}>{number(Number(e.state))}</Big>
       ) : (
-        <Big className={cx(DEAD.has(e.state) && 'text-text-tertiary')}>{formatValue(e)}</Big>
+        DEAD.has(e.state) ? <Silent /> : <Big>{formatValue(e)}</Big>
       )}
       {values.length > 1 && (
         <div className="flex flex-col gap-1">
@@ -95,6 +106,7 @@ function ValueBody({ e, points }: { e: HaLive; points: { t: number; v: number }[
 }
 
 function RoomBody({ items, title }: { items: HaLive[]; title: string }) {
+  if (items.every(e => DEAD.has(e.state))) return <Silent />;
   return (
     <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
       {items.map(e => (
@@ -103,7 +115,7 @@ function RoomBody({ items, title }: { items: HaLive[]; title: string }) {
             {roomLabel(e, title, items)}
           </dt>
           <dd className={cx('truncate text-headline-medium tabular-nums', DEAD.has(e.state) ? 'text-text-tertiary' : 'text-text-primary')}>
-            {formatValue(e)}
+            {DEAD.has(e.state) ? '–' : formatValue(e)}
           </dd>
         </div>
       ))}
@@ -186,7 +198,7 @@ function ControlBody({ items, title, onChanged }: { items: HaLive[]; title: stri
   };
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="grid gap-x-10 gap-y-2 @2xl:grid-cols-2 @5xl:grid-cols-3">
       {items.map(e => {
         const name = shortName(e.name, title);
         const on = e.state === 'on';

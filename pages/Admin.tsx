@@ -30,6 +30,7 @@ import { allSkins, skinInfo } from '../theme/skins';
 import { openStudio } from '../components/Studio';
 import { themeReveal } from '../lib/motion';
 import { cursorEnabled, setCursorEnabled } from '../components/FancyCursor';
+import { setVoiceEnabled, voiceEnabled } from '../lib/voice';
 import { liteEnabled, setLite } from '../lib/lite';
 import { FOLDER_SWATCHES, folderColor, folderHue, nextFolderColor } from '../theme/folders';
 import { cx } from '../utils/cx';
@@ -305,6 +306,21 @@ const LiteSwitch: React.FC = () => {
     );
 };
 
+/** Per-device: Nexy reads outages and recoveries out loud (lib/voice.ts). */
+const VoiceSwitch: React.FC = () => {
+    const [on, setOn] = useState(voiceEnabled);
+    return (
+        <Switch
+            checked={on}
+            onChange={v => {
+                setOn(v);
+                setVoiceEnabled(v);
+            }}
+            label="Nexy présentateur : annonce les pannes et les retours à voix haute (cet appareil)"
+        />
+    );
+};
+
 /** Per-device: animated cursor (ring, magnetic buttons, trail). */
 const CursorSwitch: React.FC = () => {
     const [on, setOn] = useState(cursorEnabled);
@@ -350,7 +366,7 @@ const ThemeEditor: React.FC = () => {
     const isPreset = ACCENT_PRESETS.some(p => p.value === theme.primaryColor);
 
     return (
-        <div className="grid max-w-5xl grid-cols-1 gap-6 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <Panel title="Apparence" subtitle="Mode d'affichage et couleur d'accent des boutons, onglets et sélections.">
                 <Field label="Style" hint={skinInfo(theme.skin).hint}>
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Style">
@@ -419,6 +435,7 @@ const ThemeEditor: React.FC = () => {
                     />
                 </Field>
 
+                {!skinInfo(theme.skin).ownAccent && (
                 <Field label="Couleur d'accent">
                     <div className="flex flex-wrap items-center gap-2">
                         {ACCENT_PRESETS.map(p => (
@@ -455,6 +472,7 @@ const ThemeEditor: React.FC = () => {
                         </label>
                     </div>
                 </Field>
+                )}
 
                 <div className="flex flex-wrap items-center gap-2">
                     <Button size="small">Aperçu principal</Button>
@@ -463,6 +481,7 @@ const ThemeEditor: React.FC = () => {
                 </div>
             </Panel>
 
+            {!skinInfo(theme.skin).sober && (
             <Panel title="Fond de l'accueil" subtitle="Affiché derrière la page d'accueil, atténué pour garder la lisibilité.">
                 <Field label="Type">
                     <SegmentedControl<ThemeConfig['backgroundType']>
@@ -490,6 +509,7 @@ const ThemeEditor: React.FC = () => {
                     />
                 )}
             </Panel>
+            )}
 
             <Panel title="Mise en page" subtitle="Densité de la grille et widgets affichés sur l'accueil.">
                 <Field label="Densité">
@@ -511,6 +531,7 @@ const ThemeEditor: React.FC = () => {
                     <Switch checked={theme.showDescriptions} onChange={v => updateTheme({ showDescriptions: v })} label="Descriptions des services" />
                     <NightFocusSwitch />
                     <CursorSwitch />
+                    <VoiceSwitch />
                     <LiteSwitch />
                 </div>
             </Panel>

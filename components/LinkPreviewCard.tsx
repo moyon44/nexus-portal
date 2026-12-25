@@ -4,6 +4,7 @@ import { auditApi, linksApi, type LinkCard, type TimelineEntry } from '../api';
 import type { Service, ServiceHealth, Widget } from '../types';
 import { containerOf, hostOf } from '../lib/actions';
 import { useDeadLink } from '../lib/deadLinks';
+import { useDunce } from '../lib/race';
 
 /**
  * Hover card of a tile, after a short pause (Aceternity's "Link Preview"):
@@ -230,6 +231,7 @@ function InternalCard({
   last: TimelineEntry | null | undefined;
 }) {
   const offline = service.status === 'offline';
+  const dunce = useDunce(service.id);
   const live = widget?.ok ? widget.items.slice(0, 4) : [];
   const c = health?.container;
   return (
@@ -239,6 +241,7 @@ function InternalCard({
         <span className="truncate text-caption-1-regular text-text-tertiary">{hostOf(service.url)}</span>
       </div>
       {service.description && <p className="line-clamp-2 text-body-2-regular text-text-secondary">{service.description}</p>}
+      {dunce && <p className="text-body-2-regular text-text-secondary">🫏 Bonnet d’âne : dernier de la course d’hier</p>}
       {live.length > 0 && (
         <ul className="flex flex-col gap-0.5 border-l-2 border-border-button-default pl-2.5">
           {live.map((line, i) => (

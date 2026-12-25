@@ -98,7 +98,7 @@ function Bars({ health, count = 30, className }: { health?: ServiceHealth; count
         <span key={`p${i}`} className="w-[3px] rounded-full bg-chart-track" />
       ))}
       {samples.map(s => (
-        <span key={s.t} className={cx('w-[3px] rounded-full', s.up ? 'bg-chart-7/70' : 'bg-chart-3')} />
+        <span key={s.t} className={cx('w-[3px] rounded-full', s.up ? 'tick-up bg-chart-7/70' : 'bg-chart-3')} />
       ))}
     </span>
   );

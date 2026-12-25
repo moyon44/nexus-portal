@@ -14,6 +14,7 @@ import { useDashboard } from '../store';
 import { WobbleText, type WobbleHandle } from './WobbleText';
 import { SLOW_MS, githubRepo } from '../lib/github';
 import { useDeadLink } from '../lib/deadLinks';
+import { useDunce } from '../lib/race';
 
 /**
  * Home page tile, pared down: the app's logo and its name. Where it lives,
@@ -173,6 +174,7 @@ export const ServiceTile: React.FC<ServiceTileProps> = ({
   const slow = latency !== null && latency >= SLOW_MS;
   const repo = githubRepo(service.url);
   const dead = useDeadLink(service.id);
+  const dunce = useDunce(service.id);
   const fullHost = hostOf(service.url);
   const host =
     baseDomain && fullHost.endsWith(`.${baseDomain}`) ? fullHost.slice(0, -baseDomain.length - 1) : fullHost;
@@ -290,6 +292,16 @@ export const ServiceTile: React.FC<ServiceTileProps> = ({
         >
           <LinkIcon service={service} size={compact ? 22 : 26} />
         </span>
+        {dunce && (
+          // Last of yesterday's evening race (components/HorseRace.tsx).
+          <svg viewBox="0 0 20 26" className="tile-dunce" aria-label="Bonnet d’âne : dernier de la course d’hier">
+            <path d="M10 1 L18 23 Q10 26 2 23 Z" fill="#fff" stroke="#1f2937" strokeWidth="1.2" strokeLinejoin="round" />
+            <path d="M4.2 17 Q10 19 15.8 17" stroke="#1f2937" strokeWidth="0.9" fill="none" />
+            <text x="10" y="15" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="#1f2937">
+              Â
+            </text>
+          </svg>
+        )}
         <span
           aria-hidden
           data-state={status}

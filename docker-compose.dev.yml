@@ -1,0 +1,16 @@
+# Mode développement du front, à la place de la production : ./front.sh dev
+services:
+  nexus-portal:
+    image: portail-nexus-portal-dev
+    build:
+      target: dev
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - VITE_API_URL=http://backend:5000
+      # Host names the dev server answers to besides localhost (e.g. .example.com).
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-}
+    healthcheck:
+      disable: true

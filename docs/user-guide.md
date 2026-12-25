@@ -131,6 +131,7 @@ in the palette).
 
 | Theme | In short |
 | --- | --- |
+| *Clair* | Porcelain panels, black glass buttons, one blue light; the home page opens on the server's state and its robot (light or dark) |
 | *Standard* | The clean default, light or dark, with your accent colour |
 | *Papier* | Cream paper, kraft pills, ink logos, doodles and shaky letters (always light) |
 | *Terminal* | Green phosphor CRT: scanlines, curved screen, boot sequence |
@@ -162,18 +163,15 @@ palette):
 - **Notifications** — a "Dynamic Island" at the top of the page tells you when
   a service goes down or comes back, when a Jellyfin playback starts, when an
   action finishes.
-- **The creature** — the face in the sidebar logo is *Nexy* (rename it). Click
-  it for its card. It grows (egg → baby → teen → adult → legend) with 10 XP
-  per hour when every service answers and 5 XP per petting (6 a day). Its mood
-  mirrors the server: sick when a service is down, hungry when image updates
-  wait (*Nourrir* installs them), dirty when Docker has space to reclaim
-  (*Laver* goes to the cleanup), tired when the disk fills or the CPU runs hot,
-  asleep at night. It also reacts to what you do: it eats each finished image
-  update, takes a bath then burps after a Docker cleanup, digs in the bin when
-  a deleted link is restored, sulks while a service keeps falling (two drops
-  in 30 minutes), and claps for every full week without an outage. Its card
-  has a health book (*Carnet de santé*: outages, meals, baths, films watched…)
-  and achievements that unlock accessories.
+- **Nexy** — the portal's robot, live on the home page (*Clair* style) and in its
+  card (click the visor in the sidebar logo). It shows the server's state: collar
+  blue, amber or red for the services, one chest light per image update waiting,
+  dust on the shell when Docker has space to reclaim, head low under load, eyes
+  closed at night, trim (white, graphite, silver, gold) by age. It moves on its
+  own, follows the pointer, likes having its head stroked, and reacts to clicks,
+  outages and recoveries. Its card has the readings, a journal and goals. In lite
+  mode it draws fewer frames; with reduced motion it only breathes, blinks and
+  looks.
 - **Nexus Wrapped** — your month as a story, Spotify Wrapped style: most
   opened links, uptime, outages… One slide at a time (tap or → to go on, hold
   to pause); the last one can be saved as a PNG. Offered the first days of

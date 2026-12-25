@@ -18,7 +18,7 @@ export function HaWidgetGrid({
   toolbar?: (w: HaWidget, index: number) => React.ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">
+    <div className="grid grid-cols-1 gap-4 grid-flow-dense sm:grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">
       {widgets.map((w, i) => (
         <React.Fragment key={w.id}>
           <HaWidgetCard widget={w} data={data} onChanged={onChanged} toolbar={toolbar?.(w, i)} />

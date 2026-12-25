@@ -1,0 +1,76 @@
+/* ===========================================================================
+ * Nexy, the portal's robot (components/nexy): the mark, the sheet, its
+ * journal. Built on the shared tokens, so it fits every style.
+ * =========================================================================== */
+:root { --nx-line: var(--color-border-button-default); --nx-signal: var(--color-accent-500); }
+
+.nexy-mark { display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0; cursor: pointer; border-radius: 12px; outline: none; }
+.nexy-mark:focus-visible { box-shadow: 0 0 0 2px var(--color-border-focus-ring); }
+.nexy-mark-svg { overflow: visible; }
+.nexy-mark-shell { fill: #fff; stroke: rgb(18 24 33 / 0.2); }
+.dark .nexy-mark-shell { fill: #d5dae1; stroke: none; }
+.nexy-mark-light { stroke: var(--color-background-full); stroke-width: 2; }
+
+.nexy-robot > canvas { opacity: 0; transition: opacity 0.5s ease; }
+.nexy-robot[data-on] > canvas { opacity: 1; }
+
+.nexy-veil { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: rgb(12 16 22 / 0.42); }
+.dark .nexy-veil { background: rgb(0 0 0 / 0.62); }
+.nexy-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  width: min(860px, 100%);
+  height: min(600px, calc(100dvh - 32px));
+  overflow: hidden;
+  border-radius: 24px;
+  color: var(--color-text-primary);
+  background: var(--color-background-secondary-default);
+  box-shadow: var(--shadow-waitlist);
+}
+.nexy-close { position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px; cursor: pointer; color: var(--color-foreground-icon-secondary); }
+.nexy-close:hover { background: var(--color-background-tertiary-default); color: var(--color-foreground-icon-primary); }
+.nexy-stage { display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; cursor: pointer; outline: none; background: linear-gradient(180deg, #f8fafb 0%, #edf0f4 68%, #dfe4ea 78%, #eef1f5 100%); }
+.dark .nexy-stage { background: linear-gradient(180deg, #14171c 0%, #1b1f26 68%, #0f1216 80%, #15181d 100%); }
+.nexy-stage > * { height: 400px; max-height: 100%; }
+.nexy-stage:focus-visible { box-shadow: inset 0 0 0 2px var(--color-border-focus-ring); }
+.nexy-sheet { display: flex; min-height: 0; flex-direction: column; gap: 18px; padding: 26px 28px 0; }
+.nexy-scroll { display: flex; flex-direction: column; gap: 18px; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-inline: -28px; padding: 0 28px 26px; }
+.nexy-name { width: calc(100% - 40px); font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; font-family: var(--font-display, inherit); color: var(--color-text-primary); background: none; border-radius: 6px; outline: none; }
+.nexy-name:focus { box-shadow: 0 2px 0 var(--nx-signal); border-radius: 0; }
+.nexy-readings > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--nx-line); }
+.nexy-readings > div:last-child { border-bottom: 0; }
+.nexy-readings dt { font-size: 14px; line-height: 20px; color: var(--color-text-secondary); }
+.nexy-readings dd { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-size: 14px; line-height: 20px; }
+.nexy-readings strong { font-weight: 600; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+.nexy-readings dd > span { color: var(--color-text-tertiary); }
+
+.nexy-action { min-height: 40px; padding: 0 16px; border-radius: 12px; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; color: var(--color-text-primary); border: 1px solid var(--color-border-button-hover); background: var(--color-background-secondary-default); transition: background-color 0.15s, opacity 0.15s; outline: none; }
+.nexy-action:hover { background: var(--color-background-secondary-hover); }
+.nexy-action:focus-visible, .nexy-chip:focus-visible { box-shadow: 0 0 0 2px var(--color-background-full), 0 0 0 4px var(--color-border-focus-ring); }
+.nexy-action.is-main { color: var(--color-background-secondary-default); background: var(--color-text-primary); border-color: transparent; }
+.nexy-action.is-main:hover { opacity: 0.86; }
+.nexy-action:disabled { opacity: 0.55; cursor: default; }
+.nexy-chip { height: 30px; padding: 0 12px; border-radius: 9px; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--color-text-secondary); background: var(--color-background-tertiary-default); outline: none; }
+.nexy-chip:hover { color: var(--color-text-primary); }
+.nexy-chip[aria-pressed="true"] { color: var(--color-background-secondary-default); background: var(--color-text-primary); }
+.nexy-event { display: grid; grid-template-columns: 42px 6px minmax(0, 1fr); gap: 12px; padding: 7px 0; }
+.nexy-event time { font-size: 13px; line-height: 20px; color: var(--color-text-tertiary); font-variant-numeric: tabular-nums; }
+.nexy-goals li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--nx-line); }
+.nexy-goals li:last-child { border-bottom: 0; }
+.nexy-goals strong, .nexy-goals li > span:first-child > span { display: block; }
+.nexy-goals strong { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-text-secondary); }
+.nexy-goals li[data-done] strong { color: var(--color-text-primary); font-weight: 600; }
+.nexy-goals li > span:first-child > span, .nexy-goals time { font-size: 13px; line-height: 18px; color: var(--color-text-tertiary); }
+.nexy-goals time { flex-shrink: 0; }
+.nexy-meter { flex: 0 0 88px; height: 4px; overflow: hidden; border-radius: 4px; background: var(--color-chart-track); }
+.nexy-fill { display: block; height: 100%; background: var(--nx-signal); }
+
+@media (max-width: 719px) {
+  .nexy-veil { padding: 0; place-items: end stretch; }
+  .nexy-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: 232px minmax(0, 1fr); width: 100%; height: min(760px, calc(100dvh - 24px)); border-radius: 24px 24px 0 0; }
+  .nexy-stage > * { height: 232px; }
+  .nexy-sheet { padding: 20px 20px 0; }
+  .nexy-scroll { margin-inline: -20px; padding: 0 20px 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .nexy-robot > canvas { transition: none; } }

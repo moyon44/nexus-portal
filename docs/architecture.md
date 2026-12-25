@@ -15,8 +15,8 @@ flowchart LR
 
 - **nginx** is the single entry point: the app on `/`, the API on `/api/`
   (with unbuffered routes for server-sent events and uploads).
-- **Frontend**: a React single-page app served by Vite's dev server, sources
-  mounted from the host. It calls the API on the same origin.
+- **Frontend**: a React single-page app, built into its image and served by a
+  small nginx (`nginx.front.conf`). It calls the API on the same origin.
 - **Backend**: Express + Knex. It owns every credential and every call to the
   outside; the browser never talks to your services directly.
 - **PostgreSQL**: configuration and history. Live data (stats, widgets, update
@@ -33,7 +33,7 @@ flowchart LR
 | Integration widgets (all enabled integrations) | 20 s | `routes/integrations.ts` |
 | Docker label discovery | 60 s | `services/discovery.ts` |
 | Image update check (registry digests) | 12 h (checked hourly) | `services/updates.ts` |
-| The creature's XP | 5 min | `services/pet.ts` |
+| Nexy's XP | 5 min | `services/pet.ts` |
 
 ## Data model
 
@@ -49,7 +49,7 @@ flowchart LR
 | `health_daily` | Daily uptime per service (kept) |
 | `access_logs` | Which link was opened when (recent links, most used, *Wrapped*) |
 | `audit_logs` | Changes made from the portal |
-| `pet` | The creature: name, birth, XP, streaks |
+| `pet` | Nexy: name, birth, XP, streaks |
 
 Migrations live in `backend/src/migrations` and run when the backend starts
 (`npm run init`).
@@ -72,7 +72,7 @@ All routes are under `/api` and return JSON. There is no authentication (see
 | `GET /links/preview?url=` | Title, description and icon of a page (quick add) |
 | `GET /weather` | Weather for the status bar |
 | `GET /wrapped?month=YYYY-MM` | The month's story |
-| `GET/PUT /pet`, `POST /pet/pet` | The creature |
+| `GET/PUT /pet`, `POST /pet/pet` | Nexy |
 | `GET /audit/logs`, `GET /audit/stats`… | Change log |
 
 ### Server and Docker
